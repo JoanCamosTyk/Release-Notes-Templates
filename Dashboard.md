@@ -59,11 +59,11 @@ Creating or updating an API with a custom API ID is now rejected with `400 Bad R
 **Policies must now have a name**
 {/* TT-10171 */}
 
-The Tyk Dashboard API now rejects a request to create or update a Policy without a name (a missing, `null` or empty `name`) with `HTTP 400 Bad Request` and the message "Policy Name is a required field". Previously, the first nameless Policy in an organization was saved, later ones were rejected as duplicates, and an update without a name cleared the stored name. The Dashboard UI already required a name, so it is unchanged.
+The Tyk Dashboard API now rejects a request to create or update a Policy without a name (a missing, `null` or empty `name`) with `HTTP 400 Bad Request` and the message "Policy Name is a required field". Previously, the first nameless Policy in an Organisation was saved, later ones were rejected as duplicates, and an update without a name cleared the stored name. The Dashboard UI already required a name, so it is unchanged.
 
 You're affected if your scripts, CI/CD pipelines or Tyk Sync runs create or update Policies without a name. Tyk Sync stops at the first Policy that is rejected. Existing nameless Policies keep working: Tyk Gateway still loads them, and you can still read, list and delete them, but you must give a nameless Policy a name before you can update it.
 
-**What to do:** before you upgrade, give every Policy a name, and update any automation that sends Policies without one. To keep the previous behavior temporarily, set the new Dashboard configuration option `allow_nameless_policies` to `true` (default `false`, environment variable `TYK_DB_ALLOWNAMELESSPOLICIES`). This option is a temporary measure, not a supported way of working.
+**What to do:** before you upgrade, give every Policy a name, and update any automation that sends Policies without one. To keep the previous behavior temporarily, set the new Dashboard configuration option `allow_nameless_policies` to `true` (default `false`, environment variable `TYK_DB_ALLOWNAMELESSPOLICIES`). Use this option only as a temporary measure while you update your automation.
 
 ### 5.13.8
 <a id="breaking-changes-5.13.8"></a>
@@ -1663,8 +1663,6 @@ Given the potential time difference between your upgrade and the release of this
 
 ### 5.13.9
 <a id="dependencies-5.13.9"></a>
-
-#### Compatibility Matrix For Tyk Components
 
 **[TO CONFIRM]** Recommended releases are the 2026 Release 6 versions in Jira; backwards compatibility is carried over from 5.13.8.
 
@@ -5293,7 +5291,7 @@ If Tyk Dashboard can't determine which APIs a user can access, the request now f
 
 <Accordion title='Fixed the Dashboard API accepting Policies without a name'>
 {/* TT-10171 */}
-The Tyk Dashboard API saved the first Policy without a name in an organization, then rejected later nameless Policies with "This policy name has already been used". An update that left out the name also cleared the stored name.
+The Tyk Dashboard API saved the first Policy without a name in an Organisation, then rejected later nameless Policies with "This policy name has already been used". An update that left out the name also cleared the stored name.
 
 Creating or updating a Policy without a name is now rejected with `HTTP 400 Bad Request` and "Policy Name is a required field", and nothing is saved. To keep the previous behavior temporarily, set the new configuration option `allow_nameless_policies` to `true` (default `false`).
 
@@ -5316,9 +5314,9 @@ These pages now open normally, and endpoints with an empty path are no longer su
 
 <Accordion title='Fixed certificate deletion leaving references in APIs'>
 {/* TT-16978, TT-18676 */}
-Deleting a certificate removed it from only some of the places where an API can use it. Tyk OAS APIs, and the certificate pinning and request signing settings of Tyk Classic APIs, kept references to the deleted certificate, so the API designer and the API definition disagreed and Tyk Dashboard logged an error each time the API was opened.
+Deleting a certificate removed it from only some of the places where an API can use it. Tyk OAS APIs kept every reference to the deleted certificate, and Tyk Classic APIs kept their certificate pinning and request signing references, so the API designer and the API definition disagreed and Tyk Dashboard logged an error each time the API was opened.
 
-Deleting a certificate now removes it from every certificate setting of every Tyk Classic and Tyk OAS API in the organization, including settings that are switched off and inactive APIs. Other certificates in the same setting are kept. If the deleted certificate was the only pinned public key for a domain, it is replaced by the placeholder `no-certificate-assigned`, so requests to that domain keep failing the pinning check instead of accepting any certificate.
+Deleting a certificate now removes it from every certificate setting of every Tyk OAS and Tyk Classic API in the Organisation, including settings that are switched off and inactive APIs. Other certificates in the same setting are kept. If the deleted certificate was the only pinned public key for a domain, it is replaced by the placeholder `no-certificate-assigned`, so requests to that domain keep failing the pinning check instead of accepting any certificate.
 
 The delete confirmation dialog now lists every API that uses the certificate, grouped by use: client mTLS allowlist, custom domain certificates, upstream mTLS, upstream certificate pinning and upstream request signing. With API Ownership enabled, users see the names of only the APIs they can access, plus the number of other APIs that use the certificate.
 </Accordion>
@@ -5341,7 +5339,7 @@ Version APIs now keep the version suffix in their name, and the base API and eve
 {/* TT-18355 */}
 Updating a versioned Tyk OAS API with `PUT /api/apis/oas/{apiId}` failed with `HTTP 400 Bad Request` or `HTTP 403 Forbidden`, or succeeded but cleared the API's ID, unless the request repeated the API's `id`, `dbId` and `orgId` in the Tyk Vendor Extension.
 
-Tyk Dashboard now keeps the stored values when the request leaves them out, for base APIs and child versions. An update can never move an API to another organization.
+Tyk Dashboard now keeps the stored values when the request leaves them out, for base APIs and child versions. An update can never move an API to another Organisation.
 </Accordion>
 
 <Accordion title='Fixed Activity by API going blank for traffic records without an API ID'>

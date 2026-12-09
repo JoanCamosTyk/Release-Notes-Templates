@@ -5718,7 +5718,7 @@ We have addressed CVEs reported in dependent libraries, providing increased prot
 {/* TT-19855 */}
 Go 1.27 no longer offers the 3DES and RSA key exchange cipher suites by default. The new Gateway configuration option `legacy_tls_defaults` (environment variable `TYK_GW_LEGACYTLSDEFAULTS`) keeps the cipher suites that Tyk Gateway offered before, so TLS behavior doesn't change in this patch.
 
-When enabled, the Gateway listeners and its outgoing connections (for example to upstreams, MDCB, webhooks and JWKS endpoints) accept and offer the 3DES and RSA key exchange cipher suites wherever no cipher list is configured. TLS versions are not changed: Tyk Gateway still requires TLS 1.2 unless `http_server_options.min_version` or `proxy_ssl_min_version` say otherwise.
+When enabled, the Gateway listeners and its outgoing connections (for example to upstream services, MDCB, webhooks and JWKS endpoints) accept and offer the 3DES and RSA key exchange cipher suites wherever no cipher list is configured. TLS versions are not changed: Tyk Gateway still requires TLS 1.2 unless `http_server_options.min_version` or `proxy_ssl_min_version` say otherwise.
 
 In 5.13.x the option is enabled when it is not set. Explicit settings such as `http_server_options.ssl_ciphers`, `proxy_ssl_ciphers` and the minimum TLS version options always take precedence. Set `legacy_tls_defaults` to `false` to use Go's stricter defaults. This option is temporary and will be removed in a future release.
 </Accordion>
@@ -5753,7 +5753,7 @@ This may affect clients of Tyk OAS APIs whose paths repeat the listen path, or t
 
 <Accordion title='Fixed the Gateway certificate list returning no certificates on repeated calls'>
 {/* TT-14003 */}
-`GET /tyk/certs` could return `{"certs":null}` on the second and later calls when called without `org_id`, and on data plane Gateways in MDCB deployments, so administrators couldn't use it to check which certificates a Gateway holds. The endpoint now returns the same, complete list on every call, on standalone, control plane and data plane Gateways, and lists each certificate only once.
+The Tyk Gateway API endpoint `GET /tyk/certs` could return `{"certs":null}` on the second and later calls when called without `org_id`, and on data plane Gateways in MDCB deployments, so administrators couldn't use it to check which certificates a Gateway holds. The endpoint now returns the same, complete list on every call, on standalone, control plane and data plane Gateways, and lists each certificate only once.
 
 When there are no matching certificates, the response is now `{"certs":[]}` instead of `{"certs":null}`. If your scripts check for `null`, update them to handle an empty list.
 </Accordion>
