@@ -143,15 +143,15 @@ CVEs are **not** pulled from a component's tickets directly - they live in a sep
 - **Project** = `CVE`
 - **Affected Component** (custom field `customfield_11122`, multi-select) = the target component, e.g. `"Tyk Dashboard"` or `"Tyk Gateway"`
 - **Fix Version** (standard `fixVersion` field) = the target release, e.g. `"Tyk 5.13.2"`
-- **CVE Severity** (custom field `customfield_11053`) - **exclude `"Low"`**; only `Critical`, `High`, and `Medium` are shown in release notes.
+- **CVE Severity** (custom field `customfield_11053`) - **only `Critical` and `High`** are shown in release notes (rule D2, since 2026-12-09). Medium and Low are never listed.
 
 As JQL, this looks like:
 
 ```
-project = CVE AND cf[11122] = "Tyk Dashboard" AND fixVersion = "Tyk 5.13.2" AND cf[11053] != "Low" ORDER BY key ASC
+project = CVE AND "cve severity [dropdown]" IN ("High ", Critical) AND "Affected Component[Select List (multiple choices)]" = "Tyk Dashboard" AND fixVersion = "Tyk 5.13.9" ORDER BY cf[11053] ASC, cf[10019] ASC
 ```
 
-**Important implementation note:** the CVE Severity option values have inconsistent trailing whitespace in Jira (e.g. `"High "`, `"Medium "` vs. `"Critical"` with no space), which breaks an inclusive `IN ("Critical","High","Medium")` clause - some valid entries silently fail to match. Always use the **exclusion** form (`cf[11053] != "Low"`) instead of an inclusive list, since `"Low"` itself doesn't have this whitespace problem.
+**Important implementation note:** the CVE Severity option values have inconsistent trailing whitespace in Jira (`"High "` has a trailing space, `"Critical"` has none). Write the values exactly as in the JQL above, or some valid entries silently fail to match.
 
 Each CVE ticket's description contains the CVE/GHSA ID, an NVD or OSV link, CVSS score, and severity - use the ID and link directly rather than re-deriving them. Link CVE-prefixed IDs to `https://nvd.nist.gov/vuln/detail/<CVE-ID>` and GHSA-prefixed IDs to `https://osv.dev/vulnerability/<GHSA-ID>`, matching the existing convention in the component files.
 
@@ -596,13 +596,13 @@ Starting with the Tyk 5.13.2 release, release notes are drafted by pulling ticke
 
 **Why:** Manual ticket-by-ticket Jira browsing plus copy-paste was the main source of toil in the old process. This also gets Include-in-Changelog and Breaking-Change filtering right by construction, rather than relying on manual judgement per ticket.
 
-#### D2. CVE board filter - always apply this exact combination
+#### D2. CVE board filter - High and Critical only (updated 2026-12-09)
 
-When sourcing CVEs for any release and component's Security Fixes section, filter the `CVE` project by: **Affected Component** = target component, **Fix Version** = target release, **CVE Severity** not equal to `"Low"` (Critical/High/Medium only - Low is always excluded).
+When sourcing CVEs for any release and component's Security Fixes section, filter the `CVE` project by: **Affected Component** = target component, **Fix Version** = target release, **CVE Severity** = `Critical` or `High`. Never list Medium or Low CVEs.
 
-Field IDs: Affected Component = `customfield_11122`, CVE Severity = `customfield_11053`. Use `cf[11053] != "Low"` rather than `cf[11053] IN ("Critical","High","Medium")` - the severity option labels have inconsistent trailing whitespace (`"High "`, `"Medium "` vs. `"Critical"`) that silently breaks an inclusive IN-list match.
+JQL: `project = CVE AND "cve severity [dropdown]" IN ("High ", Critical) AND "Affected Component[Select List (multiple choices)]" = "<Tyk Component>" AND fixVersion = "<Tyk X.Y.Z>" ORDER BY cf[11053] ASC, cf[10019] ASC`. Keep the trailing space in `"High "`. In the Resolved CVEs list, put Critical first, then High.
 
-**Why:** Explicit instruction from Joan (2026-07-28) - CVE severity was previously being over-included (e.g. the first 5.13.2 draft included three Low-severity CVEs that should have been dropped).
+**Why:** Explicit instruction from Joan (2026-12-09): only High and Critical CVEs are listed. This replaces the 2026-07-28 rule, which excluded only Low.
 
 #### D3. Tyk Cloud never gets a CVE list
 
@@ -625,7 +625,9 @@ Joan has connected a second folder, `Tyk Code Claude`, containing extracted sour
 
 If `device_stage_files` fails on a specific file with `"HTTP 400 adding session file"` (seen on 6 of 9 governance-UI JS files in one batch, both individually and grouped - root cause not diagnosed), fall back immediately to reading it via `device_bash cat "<full path>"` instead of retrying the staging call. Also, `device_bash` against a large repo tree (e.g. a recursive grep/find over an entire app directory) can time out at 45s - prefer `device_list_dir` (non-recursive first, then a targeted recursive call on a narrower subdirectory) over a full-tree shell search, and scope any `device_bash` command to a specific known subdirectory rather than a repo root. Separately, if Confluence's `getConfluencePageDescendants` 404s on a folder-shaped URL ID (a `/wiki/spaces/.../folder/<id>` link isn't always a real Confluence page/content entity), fall back to `searchConfluenceUsingCql` with a `title ~ "..."` query to find the named pages directly.
 
-#### D5. CVE severity filter for 5.13.2 - Critical/High only, Medium excluded (2026-08-13)
+#### D5. History of the Critical/High CVE filter (superseded by D2, 2026-12-09)
+
+D2 now makes Critical/High the standing rule. The notes below are kept as history.
 
 For the 5.13.2 Gateway and Dashboard drafts specifically, Joan gave an explicit JQL filter that only includes `Critical` and `"High "` severities - **Medium is excluded**, unlike the standing D2 rule below (which keeps Medium and only excludes Low). This dropped two CVEs that would otherwise have appeared (CVE-2026-41178, OpenTelemetry-Go baggage-header DoS; GHSA-jpcw-4wr7-c3vq/CVE-2026-73502, kin-openapi nil-pointer DoS - both Medium).
 
@@ -633,7 +635,7 @@ For the 5.13.2 Gateway and Dashboard drafts specifically, Joan gave an explicit 
 
 **2026-09-28 update:** Joan again supplied explicit Critical/High-only JQL (`"cve severity [dropdown]" IN ("High ", Critical)`) for the final 5.13.3 and 5.15.1 Gateway/Dashboard CVE lists - third release using it. Still apply it whenever Joan provides that JQL; ask before assuming it for releases where she doesn't. Result that day: Gateway 18 CVEs, Dashboard 16 (Dashboard lacks CVE-2026-76905 and CVE-2026-77354, which are Gateway+Portal only); identical across 5.13.3 and 5.15.1. The CVE tickets by then carried version ids 14784/14785, so name-based fixVersion JQL returned the right set. Intro sentence used: "We have addressed CVEs reported in dependent libraries, providing increased protection against security vulnerabilities, including, but not limited to:" (matches 5.13.2), ordered Critical first then High, NVD links.
 
-**2026-12-09 update (5.13.9):** fourth release on Critical/High only. I first drafted 5.13.9 with the D2 filter (Medium included), and Joan corrected it with her Critical/High JQL (`"cve severity [dropdown]" IN ("High ", Critical)`, ordered by `cf[11053] ASC, cf[10019] ASC`). Result: Gateway 1 CVE (CVE-2026-124851), Dashboard 2 (CVE-2026-124851, CVE-2026-144292). Until Joan confirms whether this replaces D2, ask which filter to use at the start of every Gateway/Dashboard release instead of defaulting to D2.
+**2026-12-09 update (5.13.9):** fourth release on Critical/High only. I first drafted 5.13.9 with the D2 filter (Medium included), and Joan corrected it with her Critical/High JQL (`"cve severity [dropdown]" IN ("High ", Critical)`, ordered by `cf[11053] ASC, cf[10019] ASC`). Result: Gateway 1 CVE (CVE-2026-124851), Dashboard 2 (CVE-2026-124851, CVE-2026-144292). Joan then confirmed Critical/High as the permanent rule, now in D2.
 
 #### D6. When a ticket that appeared in a prior draft is missing from a fresh fixVersion pull, verify directly - don't assume it's still in scope
 
