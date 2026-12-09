@@ -63,7 +63,7 @@ The Tyk Dashboard API now rejects a request to create or update a Policy without
 
 You're affected if your scripts, CI/CD pipelines or Tyk Sync runs create or update Policies without a name. Tyk Sync stops at the first Policy that is rejected. Existing nameless Policies keep working: Tyk Gateway still loads them, and you can still read, list and delete them, but you must give a nameless Policy a name before you can update it.
 
-**What to do:** before you upgrade, give every Policy a name, and update any automation that sends Policies without one. To keep the previous behavior temporarily, set the new Dashboard configuration option `allow_nameless_policies` to `true` (default `false`, environment variable `TYK_DB_ALLOWNAMELESSPOLICIES`). Use this option only as a temporary measure while you update your automation.
+**What to do:** Before you upgrade, give every Policy a name, and update any automation that sends Policies without one. To keep the previous behavior temporarily, set the new Dashboard configuration option `allow_nameless_policies` to `true` (default `false`, environment variable `TYK_DB_ALLOWNAMELESSPOLICIES`). Use this option only as a temporary measure while you update your automation.
 
 ### 5.13.8
 <a id="breaking-changes-5.13.8"></a>
@@ -5243,21 +5243,6 @@ We have addressed CVEs reported in dependent libraries, providing increased prot
 #### Changelog
 <a id="Changelog-v5.13.9" data-scroll-offset></a>
 
-##### Added
-
-<AccordionGroup>
-
-<Accordion title='Added legacy_tls_defaults to keep TLS behavior unchanged after the Go 1.27 upgrade'>
-{/* TT-19855 */}
-Go 1.27 no longer accepts TLS 1.0 and 1.1 on servers by default, and no longer offers the 3DES and RSA key exchange cipher suites. The new Dashboard configuration option `legacy_tls_defaults` (environment variable `TYK_DB_LEGACYTLSDEFAULTS`) keeps the TLS defaults that Tyk Dashboard had before, so TLS behavior doesn't change in this patch.
-
-When enabled, it only fills in what your configuration leaves unset. Incoming connections to Tyk Dashboard accept TLS 1.0 and 1.1 if `http_server_options.min_version` is not set, and the 3DES and RSA key exchange cipher suites if `http_server_options.ssl_ciphers` is not set. Outgoing connections (for example to Tyk Gateway, webhooks and Tyk Identity Broker) offer the 3DES and RSA key exchange cipher suites, and their minimum TLS version stays TLS 1.2.
-
-In 5.13.x the option is enabled when it is not set. Explicit settings such as `http_server_options.min_version`, `http_server_options.ssl_ciphers` and the Redis TLS settings always take precedence, and `http_server_options.ssl_ciphers` now also accepts the 3DES and RSA key exchange cipher suite names. Set `legacy_tls_defaults` to `false` to use Go's stricter defaults. This option is temporary and will be removed in a future release.
-</Accordion>
-
-</AccordionGroup>
-
 ##### Changed
 
 <AccordionGroup>
@@ -5274,6 +5259,21 @@ To keep the previous TLS behavior, this release also adds the `legacy_tls_defaul
 When nothing has been created yet, the API templates, Webhooks, Policies, Certificates, User groups and Identity Management profiles pages now show a short introduction to the feature, a "Learn more" link to the documentation and a button to add the first item. Users who can't create items don't see this button.
 
 These pages no longer show an empty list while the list is loading or when it fails to load: they show a loader or an error instead. When a search or filter on the Policies page matches nothing, the page now shows "No policies match your search."
+</Accordion>
+
+</AccordionGroup>
+
+##### Added
+
+<AccordionGroup>
+
+<Accordion title='Added legacy_tls_defaults to keep TLS behavior unchanged after the Go 1.27 upgrade'>
+{/* TT-19855 */}
+Go 1.27 no longer accepts TLS 1.0 and 1.1 on servers by default, and no longer offers the 3DES and RSA key exchange cipher suites. The new Dashboard configuration option `legacy_tls_defaults` (environment variable `TYK_DB_LEGACYTLSDEFAULTS`) keeps the TLS defaults that Tyk Dashboard had before, so TLS behavior doesn't change in this patch.
+
+When enabled, it only fills in what your configuration leaves unset. Incoming connections to Tyk Dashboard accept TLS 1.0 and 1.1 if `http_server_options.min_version` is not set, and the 3DES and RSA key exchange cipher suites if `http_server_options.ssl_ciphers` is not set. Outgoing connections (for example to Tyk Gateway, webhooks and Tyk Identity Broker) offer the 3DES and RSA key exchange cipher suites, and their minimum TLS version stays TLS 1.2.
+
+In 5.13.x (LTS Branch) the option is enabled when it is not set. Explicit settings such as `http_server_options.min_version`, `http_server_options.ssl_ciphers` and the Redis TLS settings always take precedence, and `http_server_options.ssl_ciphers` now also accepts the 3DES and RSA key exchange cipher suite names. Set `legacy_tls_defaults` to `false` to use Go's stricter defaults. This option is temporary and will be removed in a future release.
 </Accordion>
 
 </AccordionGroup>

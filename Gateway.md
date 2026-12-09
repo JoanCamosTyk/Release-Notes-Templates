@@ -5710,6 +5710,19 @@ We have addressed CVEs reported in dependent libraries, providing increased prot
 #### Changelog
 <a id="Changelog-v5.13.9" data-scroll-offset></a>
 
+##### Changed
+
+<AccordionGroup>
+
+<Accordion title='Updated Golang version to 1.27'>
+{/* TT-19010 */}
+Tyk Gateway has been updated to build with Go 1.27, keeping the toolchain current with upstream Go security and performance updates. Go plugins must be built using Go 1.27.
+
+To keep the previous TLS behavior, this release also adds the `legacy_tls_defaults` configuration option, which is enabled by default in 5.13.x.
+</Accordion>
+
+</AccordionGroup>
+
 ##### Added
 
 <AccordionGroup>
@@ -5720,20 +5733,7 @@ Go 1.27 no longer offers the 3DES and RSA key exchange cipher suites by default.
 
 When enabled, the Gateway listeners and its outgoing connections (for example to upstream services, MDCB, webhooks and JWKS endpoints) accept and offer the 3DES and RSA key exchange cipher suites wherever no cipher list is configured. TLS versions are not changed: Tyk Gateway still requires TLS 1.2 unless `http_server_options.min_version` or `proxy_ssl_min_version` say otherwise.
 
-In 5.13.x the option is enabled when it is not set. Explicit settings such as `http_server_options.ssl_ciphers`, `proxy_ssl_ciphers` and the minimum TLS version options always take precedence. Set `legacy_tls_defaults` to `false` to use Go's stricter defaults. This option is temporary and will be removed in a future release.
-</Accordion>
-
-</AccordionGroup>
-
-##### Changed
-
-<AccordionGroup>
-
-<Accordion title='Updated Golang version to 1.27'>
-{/* TT-19010 */}
-Tyk Gateway has been updated to build with Go 1.27, keeping the toolchain current with upstream Go security and performance updates. Go plugins must be built using Go 1.27.
-
-To keep the previous TLS behavior, this release also adds the `legacy_tls_defaults` configuration option, which is enabled by default in 5.13.x.
+In 5.13.x (LTS Branch), the option is enabled when it is not set. Explicit settings such as `http_server_options.ssl_ciphers`, `proxy_ssl_ciphers` and the minimum TLS version options always take precedence. Set `legacy_tls_defaults` to `false` to use Go's stricter defaults. This option is temporary and will be removed in a future release.
 </Accordion>
 
 </AccordionGroup>
