@@ -633,6 +633,8 @@ For the 5.13.2 Gateway and Dashboard drafts specifically, Joan gave an explicit 
 
 **2026-09-28 update:** Joan again supplied explicit Critical/High-only JQL (`"cve severity [dropdown]" IN ("High ", Critical)`) for the final 5.13.3 and 5.15.1 Gateway/Dashboard CVE lists - third release using it. Still apply it whenever Joan provides that JQL; ask before assuming it for releases where she doesn't. Result that day: Gateway 18 CVEs, Dashboard 16 (Dashboard lacks CVE-2026-76905 and CVE-2026-77354, which are Gateway+Portal only); identical across 5.13.3 and 5.15.1. The CVE tickets by then carried version ids 14784/14785, so name-based fixVersion JQL returned the right set. Intro sentence used: "We have addressed CVEs reported in dependent libraries, providing increased protection against security vulnerabilities, including, but not limited to:" (matches 5.13.2), ordered Critical first then High, NVD links.
 
+**2026-12-09 update (5.13.9):** fourth release on Critical/High only. I first drafted 5.13.9 with the D2 filter (Medium included), and Joan corrected it with her Critical/High JQL (`"cve severity [dropdown]" IN ("High ", Critical)`, ordered by `cf[11053] ASC, cf[10019] ASC`). Result: Gateway 1 CVE (CVE-2026-124851), Dashboard 2 (CVE-2026-124851, CVE-2026-144292). Until Joan confirms whether this replaces D2, ask which filter to use at the start of every Gateway/Dashboard release instead of defaulting to D2.
+
 #### D6. When a ticket that appeared in a prior draft is missing from a fresh fixVersion pull, verify directly - don't assume it's still in scope
 
 Discovered 2026-08-13 re-drafting 5.13.2: TT-431 and TT-1860 were headline entries (a Breaking Change + a Security Fixed entry) in the 2026-08-05 Gateway draft, but neither appeared in a fresh `fixVersion = "Tyk 5.13.2"` pull. Fetching each directly via `getJiraIssue` with the `fixVersions` field confirmed both now carry `fixVersions: []` - no fix version at all, not even a different one. **The ticket's disappearance from the list was correct, not a pagination/query bug** - always verify with a direct per-ticket fetch before assuming a previously-included ticket "must still belong" and re-adding it from memory of the last draft. Flag the removal to Joan rather than silently dropping or silently keeping the old content.
@@ -669,6 +671,17 @@ Drafting Tyk 5.16.0: the TT release-report URL Joan linked uses version id `1445
 
 **Feature-cluster entries (5.16.0):** Joan asked for one Changelog accordion per multi-ticket feature (API Fragments epic TT-17450; Dashboard OTel metrics "D1, D1.1, D2…" epic TT-18193), even when most child tickets are Include = No - fold their customer-facing details into the one umbrella entry and list every ticket in its `{/* */}` comment.
 
+
+#### D13. "Open a PR" means a PR on tyk-docs `main` (added 2026-12-09)
+
+Explicit instruction from Joan (2026-12-09): when she asks to "open a PR" for a release, raise it in `TykTechnologies/tyk-docs` against `main`, editing the published pages (`developer-support/release-notes/gateway.mdx`, `dashboard.mdx`, and so on). Do not open it on the Release-Notes-Templates repo.
+
+**How to apply:**
+- Draft the version into the component files here first, then assemble the paste-ready section in the published order (Release Date, Release Highlights, Breaking Changes, Deprecations, Dependencies, Upgrade instructions, Downloads, Changelog) and insert it above the previous patch in the page's `## X.Y Release Notes` section.
+- Read the repo's `CLAUDE.md`, `claude/release-notes.md` and `claude/writing-style-and-conventions.md` first. They add rules such as "Organisation" (British spelling, capitalized), "Tyk Gateway API" for `/tyk/` endpoints, "upstream services", no "X, not Y" constructions, the full Go patch version only once images are published, and Docker digests from the published multi-arch image.
+- For an LTS release, also update `"lts"` for Tyk Gateway and Tyk Dashboard in `snippets/release-data.mdx`.
+- Run `scripts/check_release_data.py .` and `scripts/validate_mintlify_docs.py . --check-anchors --links-only` before pushing, and open the PR as a draft while the release date, digests or other values are still [TO CONFIRM]. List unverified facts as open questions in the PR description.
+- Keep the component files here in step with any wording changes made for tyk-docs.
 
 ---
 
