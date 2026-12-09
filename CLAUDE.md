@@ -670,6 +670,17 @@ Drafting Tyk 5.16.0: the TT release-report URL Joan linked uses version id `1445
 **Feature-cluster entries (5.16.0):** Joan asked for one Changelog accordion per multi-ticket feature (API Fragments epic TT-17450; Dashboard OTel metrics "D1, D1.1, D2…" epic TT-18193), even when most child tickets are Include = No - fold their customer-facing details into the one umbrella entry and list every ticket in its `{/* */}` comment.
 
 
+#### D13. "Open a PR" means a PR on tyk-docs `main` (added 2026-12-09)
+
+Explicit instruction from Joan (2026-12-09): when she asks to "open a PR" for a release, raise it in `TykTechnologies/tyk-docs` against `main`, editing the published pages (`developer-support/release-notes/gateway.mdx`, `dashboard.mdx`, and so on). Do not open it on the Release-Notes-Templates repo.
+
+**How to apply:**
+- Draft the version into the component files here first, then assemble the paste-ready section in the published order (Release Date, Release Highlights, Breaking Changes, Deprecations, Dependencies, Upgrade instructions, Downloads, Changelog) and insert it above the previous patch in the page's `## X.Y Release Notes` section.
+- Read the repo's `CLAUDE.md`, `claude/release-notes.md` and `claude/writing-style-and-conventions.md` first. They add rules such as "Organisation" (British spelling, capitalized), "Tyk Gateway API" for `/tyk/` endpoints, "upstream services", no "X, not Y" constructions, the full Go patch version only once images are published, and Docker digests from the published multi-arch image.
+- For an LTS release, also update `"lts"` for Tyk Gateway and Tyk Dashboard in `snippets/release-data.mdx`.
+- Run `scripts/check_release_data.py .` and `scripts/validate_mintlify_docs.py . --check-anchors --links-only` before pushing, and open the PR as a draft while the release date, digests or other values are still [TO CONFIRM]. List unverified facts as open questions in the PR description.
+- Keep the component files here in step with any wording changes made for tyk-docs.
+
 ---
 
 ## Useful prompts
